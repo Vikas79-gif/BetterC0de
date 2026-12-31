@@ -1,0 +1,38 @@
+{
+  "name": "@betterc0de/backend",
+  "version": "0.1.0-beta.3",
+  "private": true,
+  "type": "commonjs",
+  "description": "BetterC0de Node.js backend (Hono HTTP + ws + better-sqlite3).",
+  "main": "dist/inProcess.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/index.js",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "0.2.141",
+    "@anthropic-ai/sdk": "^0.105.0",
+    "@betterc0de/schema": "*",
+    "@hono/node-server": "^1.13.7",
+    "@modelcontextprotocol/sdk": "~1.29.0",
+    "better-sqlite3": "^12.9.0",
+    "hono": "^4.6.14",
+    "ignore": "^7.0.5",
+    "node-pty": "^1.1.0",
+    "openai": "^6.34.0",
+    "pino": "^9.5.0",
+    "ws": "^8.18.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^24.12.0",
+    "@types/ws": "^8.5.13",
+    "typescript": "~5.9.3",
+    "vitest": "^4.1.4"
+  }
+}

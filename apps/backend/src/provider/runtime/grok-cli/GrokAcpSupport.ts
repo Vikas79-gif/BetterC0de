@@ -1,0 +1,32 @@
+// Grok-specific ACP pieces (spawn shape). The protocol-generic config-option
+// helpers (effort/context/fast/thinking matching, discovered-model
+// extraction, capability descriptors) live in `../acp/AcpSessionConfig`.
+
+export interface GrokAcpRuntimeSettings {
+  readonly binaryPath?: string | null
+}
+
+export interface GrokAcpSpawnInput {
+  readonly command: string
+  readonly args: ReadonlyArray<string>
+  readonly cwd: string
+  readonly env?: NodeJS.ProcessEnv
+}
+
+/**
+ * xAI's Grok Build CLI exposes its ACP (Agent Client Protocol) server via
+ * `grok agent stdio` — JSON-RPC over stdin/stdout, same protocol family as
+ * `cursor-agent acp`. Zed's ACP registry runs the identical invocation.
+ */
+export function buildGrokAcpSpawnInput(
+  grokSettings: GrokAcpRuntimeSettings | null | undefined,
+  cwd: string,
+  environment?: NodeJS.ProcessEnv
+): GrokAcpSpawnInput {
+  return {
+    command: grokSettings?.binaryPath || "grok",
+    args: ["agent", "stdio"],
+    cwd,
+    ...(environment ? { env: environment } : {}),
+  }
+}

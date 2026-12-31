@@ -1,0 +1,75 @@
+import { useEffect, useRef, useState } from "react"
+import { orchestratorProviderSchema } from "@betterc0de/schema"
+import { HugeiconsIcon } from "@hugeicons/react"
+import { MoleculesIcon } from "@hugeicons/core-free-icons"
+import { Switch } from "@/components/ui/switch"
+import { useSettingsStore } from "@/lib/settings-store"
+import { BrandMarks } from "./brand-mark"
+import { SettingsRow, SettingsSection } from "./atoms"
+
+export function SettingsOrchestratorSection() {
+  const enabled = useSettingsStore((state) => state.orchestratorEnabled)
+  const loaded = useSettingsStore((state) => state.loaded)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const mutation = useRef(false)
+  const mounted = useRef(false)
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
+  async function toggle(value: boolean) {
+    if (mutation.current) return
+    mutation.current = true
+    setBusy(true)
+    setError(null)
+    try {
+      await useSettingsStore.getState().update({ orchestrator_enabled: value })
+    } catch {
+      if (mounted.current) setError("Couldn't save. Try again.")
+    } finally {
+      mutation.current = false
+      if (mounted.current) setBusy(false)
+    }
+  }
+  return (
+    <SettingsSection
+      title="Orchestration"
+      description="Let the model in your chat delegate work to subagents."
+    >
+      <SettingsRow
+        label="Experimental orchestration"
+        icon={<HugeiconsIcon icon={MoleculesIcon} strokeWidth={2} />}
+        description={
+          <>
+            Claude Code, Codex, Grok CLI and Antigravity can lead a chat or run
+            subagents. In Auto, the main agent decides when to delegate your
+            requests. Choose custom models in the composer to limit which
+            accounts and models it can use. Find Gemini under Antigravity.
+            <span className="mt-1.5 flex">
+              <BrandMarks ids={orchestratorProviderSchema.options} />
+            </span>
+          </>
+        }
+      >
+        <Switch
+          aria-label="Experimental orchestration"
+          checked={enabled}
+          disabled={!loaded || busy}
+          onCheckedChange={(value) => void toggle(value)}
+        />
+      </SettingsRow>
+      <p className="px-4 py-3 text-xs text-muted-foreground">
+        Workers share the project and keep your normal approval requirements.
+        Disabling this experiment stops workers and revokes their tools.
+      </p>
+      {error && (
+        <p role="alert" className="px-4 py-3 text-xs text-destructive">
+          {error}
+        </p>
+      )}
+    </SettingsSection>
+  )
+}
